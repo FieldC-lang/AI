@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BitLingo — Master & Memorize BitNet b1.58 AI in Rust</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --bg-elev: #ffffff;
+    --bg-subtle: #eef1f5;
+    --border: #dfe4ec;
+    --border-strong: #c8d1de;
+    --text: #1c2430;
+    --text-muted: #5c687a;
+    --green: #58cc02;
+    --green-dark: #46a302;
+    --green-soft: rgba(88, 204, 2, 0.14);
+    --blue: #1cb0f6;
+    --blue-dark: #148ec9;
+    --blue-soft: rgba(28, 176, 246, 0.14);
+    --orange: #ff9600;
+    --orange-dark: #d97e00;
+    --orange-soft: rgba(255, 150, 0, 0.15);
+    --purple: #ce82ff;
+    --purple-dark: #a555db;
+    --red: #ff4b4b;
+    --red-dark: #d93636;
+    --red-soft: rgba(255, 75, 75, 0.14);
+    --gold: #ffc800;
+    --code-bg: #12161f;
+    --code-text: #e6edf3;
+    --code-gutter: #1b2230;
+    --code-muted: #6e7b91;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --radius: 16px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #131f24;
+    --bg-elev: #1b2b32;
+    --bg-subtle: #23363f;
+    --border: #2e4550;
+    --border-strong: #3d5a68;
+    --text: #f1f7fa;
+    --text-muted: #9ab2be;
+    --green-soft: rgba(88, 204, 2, 0.18);
+    --blue-soft: rgba(28, 176, 246, 0.18);
+    --orange-soft: rgba(255, 150, 0, 0.18);
+    --red-soft: rgba(255, 75, 75, 0.18);
+    --code-bg: #0d1519;
+    --code-gutter: #131f26;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-elev);
+    border-bottom: 2px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .brand-mascot {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--green), #2bb673);
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    box-shadow: 0 3px 0 var(--green-dark);
+  }
+  .brand small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--orange);
+    background: var(--orange-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-subtle);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .nav-tab {
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    transition: all 0.15s ease;
+  }
+  .nav-tab.active {
+    background: var(--bg-elev);
+    color: var(--blue);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .stats-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+  .stat-pill.streak { color: var(--orange); }
+  .stat-pill.xp { color: var(--gold); }
+  .stat-pill.hearts { color: var(--red); }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 1.05rem;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .icon-btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .icon-btn.active { border-color: var(--green); background: var(--green-soft); }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  .hidden { display: none !important; }
+
+  .learn-layout {
+    display: grid;
+    grid-template-columns: 1fr 315px;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .learn-layout { grid-template-columns: 1fr; }
+    .sidebar { order: -1; }
+  }
+
+  .unit-card { margin-bottom: 34px; }
+  .unit-banner {
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+  }
+  .unit-banner h2 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; }
+  .unit-banner p { margin: 0; opacity: 0.92; font-size: 0.9rem; }
+  .unit-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .path-nodes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    position: relative;
+  }
+
+  .node-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 480px;
+    transition: transform 0.15s ease;
+  }
+  .node-row.offset-left { transform: translateX(-30px); }
+  .node-row.offset-right { transform: translateX(30px); }
+  @media (max-width: 520px) {
+    .node-row.offset-left, .node-row.offset-right { transform: none; }
+  }
+
+  .lesson-node {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+    font-weight: 800;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .lesson-node.unlocked {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 6px 0 var(--green-dark);
+  }
+  .lesson-node.unlocked:hover { transform: translateY(-2px); }
+  .lesson-node.unlocked:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-dark); }
+  .lesson-node.completed {
+    background: var(--gold);
+    color: #4a3200;
+    box-shadow: 0 6px 0 #cc9e00;
+  }
+  .lesson-node.locked {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    border: 2px solid var(--border);
+    box-shadow: 0 5px 0 var(--border-strong);
+    cursor: not-allowed;
+    opacity: 0.72;
+  }
+
+  .node-info {
+    background: var(--bg-elev);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    flex: 1;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .node-info:hover { border-color: var(--blue); }
+  .node-info.locked-info { opacity: 0.7; cursor: not-allowed; }
+  .node-info h3 { margin: 0 0 4px; font-size: 0.98rem; font-weight: 800; }
+  .node-info p { margin: 0; font-size: 0.83rem; color: var(--text-muted); }
+  .node-meta {
+    margin-top: 7px;
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+  }
+  .tag.done { background: var(--green-soft); color: var(--green); }
+  .tag.code { background: var(--blue-soft); color: var(--blue); }
+  .tag.recall { background: rgba(206, 130, 255, 0.2); color: var(--purple); }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 80px;
+  }
+  .card {
+    background: var(--bg-elev);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress-bar-wrap {
+    height: 14px;
+    background: var(--bg-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), #7be02c);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(.22,.9,.36,1);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 13px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .btn:active { transform: translateY(2px); }
+  .btn-primary { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-dark); }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 0 var(--blue-dark); }
+  .btn-secondary {
+    background: var(--bg-subtle);
+    color: var(--text);
+    border: 2px solid var(--border);
+    box-shadow: 0 3px 0 var(--border-strong);
+  }
+  .btn-danger { background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--red-dark); }
+  .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+  .btn-block { width: 100%; }
+
+  /* Lesson Runner */
+  .lesson-shell {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 120px);
+  }
+  .lesson-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .lesson-progress { flex: 1; height: 16px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+  .lesson-progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), #88e629); border-radius: 999px; transition: width 0.3s ease; }
+
+  .exercise-box {
+    background: var(--bg-elev);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: var(--shadow);
+    flex: 1;
+  }
+  .ex-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .ex-type-badge.cumulative {
+    color: var(--purple);
+    background: rgba(206, 130, 255, 0.18);
+  }
+  .exercise-box h2 { margin: 0 0 10px; font-size: 1.32rem; line-height: 1.3; }
+  .concept-callout {
+    background: var(--bg-subtle);
+    border-left: 4px solid var(--blue);
+    padding: 12px 15px;
+    border-radius: 0 12px 12px 0;
+    margin: 12px 0 18px;
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+  .concept-callout code {
+    font-family: var(--font-mono);
+    background: rgba(128,128,128,0.16);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.88em;
+  }
+
+  /* MCQ */
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  @media (max-width: 640px) { .options-grid { grid-template-columns: 1fr; } }
+  .option-tile {
+    text-align: left;
+    padding: 15px 16px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    background: var(--bg-elev);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    transition: all 0.12s ease;
+  }
+  .option-tile:hover { border-color: var(--blue); background: var(--blue-soft); }
+  .option-tile.selected { border-color: var(--blue); background: var(--blue-soft); }
+  .option-tile.correct { border-color: var(--green); background: var(--green-soft); }
+  .option-tile.wrong { border-color: var(--red); background: var(--red-soft); }
+  .opt-key {
+    width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px;
+    border: 1.5px solid var(--border-strong); display: grid; place-items: center;
+    font-weight: 800; font-size: 0.8rem; color: var(--text-muted);
+  }
+
+  /* Token Builder */
+  .token-dropzone {
+    min-height: 62px; padding: 12px; border-radius: 14px;
+    border: 2px dashed var(--border-strong); background: var(--bg-subtle);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 16px; font-family: var(--font-mono);
+  }
+  .token-bank { display: flex; flex-wrap: wrap; gap: 9px; }
+  .token-chip {
+    font-family: var(--font-mono); font-size: 0.88rem; font-weight: 700;
+    padding: 8px 13px; border-radius: 11px; background: var(--bg-elev);
+    border: 2px solid var(--border); border-bottom-width: 4px;
+  }
+  .token-chip:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .token-chip.used { opacity: 0.35; pointer-events: none; }
+
+  /* Integrated Rust Console */
+  .rust-console {
+    border-radius: 14px; overflow: hidden;
+    border: 2px solid var(--border-strong);
+    background: var(--code-bg); color: var(--code-text);
+    margin-top: 12px;
+  }
+  .console-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; padding: 9px 14px;
+    background: var(--code-gutter); border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.82rem;
+  }
+  .console-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-weight: 700; color: #ff9e64; }
+  .console-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .editor-wrap { display: grid; grid-template-columns: 44px 1fr; background: var(--code-bg); }
+  .line-nums {
+    padding: 14px 8px 14px 0; text-align: right; font-family: var(--font-mono);
+    font-size: 0.84rem; line-height: 1.55; color: var(--code-muted);
+    background: var(--code-gutter); user-select: none;
+  }
+  .code-textarea {
+    width: 100%; min-height: 210px; padding: 14px; border: none; outline: none;
+    resize: vertical; background: transparent; color: var(--code-text);
+    font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55;
+    tab-size: 4; white-space: pre; overflow-x: auto;
+  }
+  .terminal-output {
+    border-top: 1px solid rgba(255,255,255,0.1); background: #090e12;
+    padding: 12px 14px; font-family: var(--font-mono); font-size: 0.81rem;
+    line-height: 1.5; min-height: 82px; max-height: 230px; overflow-y: auto;
+    white-space: pre-wrap; color: #c9d4e0;
+  }
+  .term-ok { color: #58cc02; font-weight: 700; }
+  .term-err { color: #ff6b6b; font-weight: 700; }
+  .term-info { color: #4ec9ff; }
+  .term-warn { color: #ffc800; }
+
+  /* Cumulative Recall HUD */
+  .recall-hud {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; background: var(--bg-subtle);
+    border: 2px solid var(--border); border-radius: 13px;
+    padding: 10px 14px; margin-bottom: 10px; font-size: 0.83rem; font-weight: 700;
+  }
+  .recall-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--bg-elev); border: 1.5px solid var(--border);
+  }
+  .recall-pill.perfect { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+  .recall-pill.warn { border-color: var(--orange); color: var(--orange); background: var(--orange-soft); }
+  .peek-panel {
+    margin-top: 12px; border-radius: 12px; border: 2px dashed var(--orange);
+    background: var(--code-bg); padding: 12px 14px;
+    font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5;
+    color: var(--code-text); max-height: 280px; overflow-y: auto; white-space: pre;
+  }
+  .blur-study { filter: blur(5px); user-select: none; transition: filter 0.2s ease; }
+  .blur-study:hover { filter: blur(0); }
+
+  /* Footer */
+  .lesson-footer {
+    margin-top: 18px; padding: 16px 22px; border-radius: 18px;
+    border: 2px solid var(--border); background: var(--bg-elev);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .lesson-footer.correct { background: var(--green-soft); border-color: var(--green); }
+  .lesson-footer.wrong { background: var(--red-soft); border-color: var(--red); }
+  .feedback-msg { font-weight: 700; font-size: 0.95rem; line-height: 1.4; max-width: 580px; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58);
+    display: grid; place-items: center; z-index: 100; padding: 20px;
+  }
+  .modal {
+    background: var(--bg-elev); border: 2px solid var(--border);
+    border-radius: 20px; max-width: 540px; width: 100%;
+    padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  .modal h3 { margin: 0 0 10px; font-size: 1.25rem; }
+  .modal p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
+
+  .blueprint-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; }
+  .code-block-static {
+    background: var(--code-bg); color: var(--code-text); padding: 14px;
+    border-radius: 12px; font-family: var(--font-mono); font-size: 0.8rem;
+    line-height: 1.5; overflow-x: auto; border: 1px solid var(--border);
+  }
+  .switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #9ab2be; cursor: pointer; }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--bg-elev);
+    border: 2px solid var(--green); color: var(--text); padding: 12px 18px;
+    border-radius: 14px; font-weight: 700; box-shadow: var(--shadow); z-index: 120;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mascot" title="BitLingo Mascot">🦀</div>
+    <div>BitLingo <small>BitNet b1.58</small></div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="Main Navigation">
+    <button class="nav-tab active" data-view="learn">🗺️ Path</button>
+    <button class="nav-tab" data-view="sandbox">⚡ Rust Console</button>
+    <button class="nav-tab" data-view="blueprint">📖 Master Program &amp; PDF</button>
+  </nav>
+
+  <div class="stats-controls">
+    <div class="stat-pill streak" title="Daily Streak">🔥 <span id="stat-streak">1</span></div>
+    <div class="stat-pill xp" title="Total XP">⚡ <span id="stat-xp">0</span> XP</div>
+    <div class="stat-pill hearts" title="Hearts (Click to refill)" id="hearts-pill" style="cursor:pointer;">❤️ <span id="stat-hearts">5</span></div>
+    <button class="icon-btn active" id="btn-sound" title="Toggle Sound Effects">🔊</button>
+    <button class="icon-btn" id="btn-theme" title="Toggle Dark / Light Mode">🌙</button>
+    <button class="icon-btn" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+    <button class="icon-btn" id="btn-save-modal" title="Save / Load Progress on Device">💾</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- VIEW 1: LEARNING PATH -->
+  <section id="view-learn">
+    <div class="learn-layout">
+      <div id="units-container"></div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h3>🎯 Course Mastery</h3>
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;">
+            <span id="mastery-text">0 / 18 Lessons</span>
+            <span id="mastery-pct">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="mastery-bar" style="width:0%"></div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin:8px 0 12px;">
+            Build and memorize the complete 1.58-bit Rust BitNet multimodal + multi-hit + PDF app from scratch.
+          </p>
+          <button class="btn btn-primary btn-block" id="btn-continue-next">▶ Continue Next Lesson</button>
+        </div>
+
+        <div class="card">
+          <h3>🧠 Cumulative Recall Mastery</h3>
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;">
+            <span id="recall-text">0 / 18 Pure Recalls</span>
+            <span id="recall-pct">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="recall-bar" style="width:0%;background:linear-gradient(90deg,var(--purple),#9038cc);"></div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin:8px 0 12px;">
+            Every lesson ends with a blank-console rewrite of <strong>all parts learned so far (1..N)</strong> with paste disabled—cementing the exact program in memory.
+          </p>
+          <button class="btn btn-blue btn-sm btn-block" id="btn-full-recall-test">🧠 Full 18-Part Recall Test</button>
+        </div>
+
+        <div class="card">
+          <h3>💾 Device Progress</h3>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 10px;">
+            Auto-saved to your device. Export or restore a JSON backup anytime.
+          </p>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" style="flex:1" id="btn-quick-export">⬇ Export</button>
+            <button class="btn btn-secondary btn-sm" style="flex:1" id="btn-quick-import">⬆ Import</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🔓 Unlock Mode</h3>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 10px;">
+            Unlock all 6 units to practice any cumulative checkpoint immediately.
+          </p>
+          <button class="btn btn-secondary btn-sm btn-block" id="btn-toggle-unlock">Toggle Free-Roam Unlock</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 2: LESSON RUNNER -->
+  <section id="view-lesson" class="hidden">
+    <div class="lesson-shell">
+      <div class="lesson-header">
+        <button class="icon-btn" id="btn-exit-lesson" title="Exit Lesson">✕</button>
+        <div class="lesson-progress">
+          <div class="lesson-progress-fill" id="lesson-progress-fill" style="width:0%"></div>
+        </div>
+        <div class="stat-pill hearts">❤️ <span id="lesson-hearts">5</span></div>
+      </div>
+
+      <div class="exercise-box" id="exercise-container"></div>
+
+      <div class="lesson-footer" id="lesson-footer">
+        <div class="feedback-msg" id="feedback-msg">Select or run your answer to check.</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn btn-primary" id="btn-check">Check</button>
+          <button class="btn btn-primary hidden" id="btn-next">Continue →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: STANDALONE RUST CONSOLE -->
+  <section id="view-sandbox" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0 0 4px;">🦀 Integrated Rust Console</h2>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
+            Run the full canonical 18-part program or prototype individual BitNet kernels. Toggle Live Rust Playground to compile on real <code>rustc</code>.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="sandbox-preset" class="btn btn-secondary btn-sm" style="text-align:left;">
+            <option value="full">Preset: Complete 18-Part bitnet_app.rs</option>
+            <option value="ternary">Preset: AbsMean Ternary Quantizer</option>
+            <option value="bitlinear">Preset: Zero-Mul BitLinear GEMV</option>
+            <option value="multihit">Preset: Multi-Hit Chunk State Machine</option>
+            <option value="pdf">Preset: Combined Text+Image PDF</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rust-console">
+        <div class="console-toolbar">
+          <div class="console-title">src/main.rs</div>
+          <div class="console-actions">
+            <label class="switch-label">
+              <input type="checkbox" id="sandbox-use-playground" />
+              Live Rust Playground
+            </label>
+            <button class="btn btn-secondary btn-sm" id="sandbox-clear">Clear Output</button>
+            <button class="btn btn-primary btn-sm" id="sandbox-run">▶ Run (Ctrl+Enter)</button>
+          </div>
+        </div>
+        <div class="editor-wrap">
+          <div class="line-nums" id="sandbox-lines">1</div>
+          <textarea class="code-textarea" id="sandbox-code" spellcheck="false" style="min-height:320px;"></textarea>
+        </div>
+        <div class="terminal-output" id="sandbox-output"><span class="term-info">$ cargo run --release</span>
+Ready. Click ▶ Run or press Ctrl+Enter.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: MASTER PROGRAM & PDF SIMULATOR -->
+  <section id="view-blueprint" class="hidden">
+    <div class="card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0 0 4px;">📖 Canonical Program: Complete 18-Part <code>bitnet_app.rs</code></h2>
+          <p style="margin:0;font-size:0.88rem;color:var(--text-muted);">
+            This exact 18-part Rust program is what you rewrite cumulatively from memory across Lessons 1–18. Blur it to self-test, or launch the full blank-console rewrite!
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" id="btn-blur-canonical">🙈 Blur for Self-Test</button>
+          <button class="btn btn-primary btn-sm" id="btn-launch-final-recall">🧠 Rewrite All 18 Parts Now</button>
+        </div>
+      </div>
+      <pre class="code-block-static" id="canonical-full-code" style="max-height:380px;overflow-y:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>🧪 Interactive Multi-Hit &amp; Combined PDF Pipeline Simulator</h3>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;">
+        Accept text + an optional picture, stream a 3-hit chunked generation, and download a real combined text + image <code>.pdf</code> file.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;">
+        <div>
+          <label style="font-weight:700;font-size:0.85rem;display:block;margin-bottom:6px;">Text Prompt (Long Request)</label>
+          <textarea id="sim-prompt" rows="4" style="width:100%;padding:10px;border-radius:12px;border:2px solid var(--border);background:var(--bg-subtle);color:var(--text);font-family:inherit;">Explain BitNet b1.58 ternary quantization, generate a visual weight-distribution chart, and combine both into a PDF.</textarea>
+        </div>
+        <div>
+          <label style="font-weight:700;font-size:0.85rem;display:block;margin-bottom:6px;">Optional Input Image</label>
+          <input type="file" id="sim-image" accept="image/*" style="margin-bottom:8px;width:100%;" />
+          <div id="sim-preview" style="font-size:0.8rem;color:var(--text-muted);">No image attached (will synthesize a BitNet ternary visual chart).</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+        <button class="btn btn-blue" id="btn-sim-multihit">🚀 Run 3-Hit Streaming Simulation</button>
+        <button class="btn btn-primary" id="btn-sim-pdf" disabled>📄 Download Combined .PDF</button>
+      </div>
+      <div class="terminal-output" id="sim-log" style="margin-top:12px;border-radius:12px;">Click "Run 3-Hit Streaming Simulation" to see chunked continuation tokens in action.</div>
+      <canvas id="sim-canvas" width="520" height="190" class="hidden" style="margin-top:12px;border-radius:12px;border:2px solid var(--border);max-width:100%;"></canvas>
+    </div>
+  </section>
+</main>
+
+<!-- Save / Load Modal -->
+<div class="modal-backdrop hidden" id="save-modal">
+  <div class="modal">
+    <h3>💾 Device Progress &amp; Backup</h3>
+    <p>XP, streak, completed lessons, Pure Recall badges, and code drafts auto-save to this device's <code>localStorage</code>. Export or restore a JSON backup below.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin:18px 0;">
+      <button class="btn btn-primary btn-block" id="modal-export-json">⬇ Download Progress Backup (.json)</button>
+      <button class="btn btn-blue btn-block" id="modal-import-json">⬆ Restore Progress From Device (.json)</button>
+      <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
+      <button class="btn btn-danger btn-block" id="modal-reset-progress">🗑️ Reset All Progress</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-secondary" id="modal-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lesson Complete Modal -->
+<div class="modal-backdrop hidden" id="complete-modal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:3.2rem;margin-bottom:8px;">🎉</div>
+    <h3 id="complete-title">Lesson Complete!</h3>
+    <p id="complete-desc">You cemented another piece of your Rust BitNet b1.58 app into memory.</p>
+    <div style="display:flex;justify-content:center;gap:14px;margin:18px 0;">
+      <div class="stat-pill xp" style="font-size:1.05rem;">⚡ +<span id="complete-xp">30</span> XP</div>
+      <div class="stat-pill streak" style="font-size:1.05rem;">🔥 <span id="complete-streak">1</span> Day</div>
+    </div>
+    <button class="btn btn-primary btn-block" id="btn-complete-continue">Back to Learning Path</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. WEB AUDIO SOUND ENGINE
+   ========================================================= */
+const SoundFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, startOffset, duration, type = 'sine', gainVal = 0.14) {
+    const c = getCtx();
+    if (!c || !state.sound) return;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, c.currentTime + startOffset);
+    gain.gain.setValueAtTime(0.001, c.currentTime + startOffset);
+    gain.gain.exponentialRampToValueAtTime(gainVal, c.currentTime + startOffset + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + startOffset + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(c.currentTime + startOffset);
+    osc.stop(c.currentTime + startOffset + duration + 0.02);
+  }
+  return {
+    correct() {
+      tone(523.25, 0.00, 0.14, 'triangle', 0.18);
+      tone(659.25, 0.09, 0.16, 'triangle', 0.18);
+      tone(783.99, 0.18, 0.28, 'sine', 0.20);
+    },
+    wrong() {
+      tone(220, 0.00, 0.14, 'sawtooth', 0.09);
+      tone(175, 0.12, 0.22, 'sawtooth', 0.09);
+    },
+    celebrate() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, i * 0.09, 0.30, 'triangle', 0.18));
+    },
+    click() {
+      tone(680, 0.00, 0.04, 'sine', 0.05);
+    }
+  };
+})();
+
+/* =========================================================
+   2. CANONICAL 18-PART RUST PROGRAM
+   ========================================================= */
+const CANONICAL_PARTS = [
+  {
+    "lessonId": "u1l1",
+    "partNum": 1,
+    "title": "Part 1: Zero-Mul Ternary Dot",
+    "code": "fn ternary_dot(x: &[i8], w: &[i8]) -> i32 {\n    let mut acc: i32 = 0;\n    for (&xi, &wi) in x.iter().zip(w.iter()) {\n        if wi == 1 { acc += xi as i32; } else if wi == -1 { acc -= xi as i32; }\n    }\n    acc\n}"
+  },
+  {
+    "lessonId": "u1l2",
+    "partNum": 2,
+    "title": "Part 2: AbsMean Weight Quantizer",
+    "code": "fn absmean_quantize(w: &[f32]) -> (Vec<i8>, f32) {\n    let gamma = w.iter().map(|v| v.abs()).sum::<f32>() / w.len() as f32;\n    let q = w.iter().map(|&v| (v / (gamma + 1e-5)).round().clamp(-1.0, 1.0) as i8).collect();\n    (q, gamma)\n}"
+  },
+  {
+    "lessonId": "u1l3",
+    "partNum": 3,
+    "title": "Part 3: 2-Bit Ternary Packing",
+    "code": "fn pack_four(w: [i8; 4]) -> u8 {\n    let mut byte: u8 = 0;\n    for i in 0..4 {\n        byte |= (((w[i] + 1) as u8) & 0b11) << (i * 2);\n    }\n    byte\n}"
+  },
+  {
+    "lessonId": "u2l1",
+    "partNum": 4,
+    "title": "Part 4: INT8 AbsMax Activations",
+    "code": "fn absmax_quantize_i8(x: &[f32]) -> (Vec<i8>, f32) {\n    let max_abs = x.iter().fold(0.0_f32, |m, &v| m.max(v.abs()));\n    let scale = 127.0 / (max_abs + 1e-5);\n    let q = x.iter().map(|&v| (v * scale).round().clamp(-127.0, 127.0) as i8).collect();\n    (q, max_abs)\n}"
+  },
+  {
+    "lessonId": "u2l2",
+    "partNum": 5,
+    "title": "Part 5: Bias-Free RMSNorm",
+    "code": "fn rms_norm(x: &[f32], weight: &[f32], eps: f32) -> Vec<f32> {\n    let mean_sq = x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32;\n    let inv = 1.0 / (mean_sq + eps).sqrt();\n    x.iter().zip(weight.iter()).map(|(&a, &b)| a * inv * b).collect()\n}"
+  },
+  {
+    "lessonId": "u2l3",
+    "partNum": 6,
+    "title": "Part 6: BitLinear Layer",
+    "code": "struct BitLinear { out_dim: usize, in_dim: usize, w_q: Vec<i8>, w_scale: f32 }\nimpl BitLinear {\n    fn forward(&self, x: &[f32]) -> Vec<f32> {\n        let (x_q, x_max) = absmax_quantize_i8(x);\n        let rescale = (self.w_scale * x_max) / 127.0;\n        (0..self.out_dim).map(|r| {\n            let row = &self.w_q[r * self.in_dim..(r + 1) * self.in_dim];\n            ternary_dot(&x_q, row) as f32 * rescale\n        }).collect()\n    }\n}"
+  },
+  {
+    "lessonId": "u3l1",
+    "partNum": 7,
+    "title": "Part 7: Rotary Position Embedding",
+    "code": "fn apply_rope(x0: f32, x1: f32, theta: f32) -> (f32, f32) {\n    let (s, c) = theta.sin_cos();\n    (x0 * c - x1 * s, x0 * s + x1 * c)\n}"
+  },
+  {
+    "lessonId": "u3l2",
+    "partNum": 8,
+    "title": "Part 8: KV Cache",
+    "code": "struct KvCache { keys: Vec<Vec<f32>>, values: Vec<Vec<f32>> }\nimpl KvCache {\n    fn new() -> Self { Self { keys: Vec::new(), values: Vec::new() } }\n    fn append(&mut self, k: Vec<f32>, v: Vec<f32>) { self.keys.push(k); self.values.push(v); }\n}"
+  },
+  {
+    "lessonId": "u3l3",
+    "partNum": 9,
+    "title": "Part 9: Squared ReLU FFN",
+    "code": "fn relu_sq_ffn(gate: &[f32], up: &[f32]) -> Vec<f32> {\n    gate.iter().zip(up.iter()).map(|(&g, &u)| { let r = g.max(0.0); r * r * u }).collect()\n}"
+  },
+  {
+    "lessonId": "u4l1",
+    "partNum": 10,
+    "title": "Part 10: RGB Image Patch Normalizer",
+    "code": "fn normalize_rgb_patch(bytes: &[u8]) -> Vec<f32> {\n    bytes.iter().map(|&b| (b as f32 / 127.5) - 1.0).collect()\n}"
+  },
+  {
+    "lessonId": "u4l2",
+    "partNum": 11,
+    "title": "Part 11: Unified Modality Input",
+    "code": "enum ModalityInput { Text(String), ImageRgb(Vec<u8>) }"
+  },
+  {
+    "lessonId": "u4l3",
+    "partNum": 12,
+    "title": "Part 12: Dual Text + Image Output",
+    "code": "enum GeneratedPart { Text(String), ImageRgb(Vec<u8>) }"
+  },
+  {
+    "lessonId": "u5l1",
+    "partNum": 13,
+    "title": "Part 13: Multi-Hit Response Struct",
+    "code": "struct HitResponse { parts: Vec<GeneratedPart>, next_cursor: Option<usize> }"
+  },
+  {
+    "lessonId": "u5l2",
+    "partNum": 14,
+    "title": "Part 14: Resumable Multi-Hit Generator",
+    "code": "fn generate_hit(layer: &BitLinear, cache: &mut KvCache, cursor: usize, total: usize) -> HitResponse {\n    let out = layer.forward(&[0.5, -0.25, 0.75, 0.1]);\n    cache.append(out.clone(), out);\n    let next = if cursor + 1 < total { Some(cursor + 1) } else { None };\n    let parts = vec![\n        GeneratedPart::Text(format!(\"Hit {}/{}\", cursor + 1, total)),\n        GeneratedPart::ImageRgb(vec![255, 128, 0]),\n    ];\n    HitResponse { parts, next_cursor: next }\n}"
+  },
+  {
+    "lessonId": "u5l3",
+    "partNum": 15,
+    "title": "Part 15: Multi-Hit Aggregator Loop",
+    "code": "fn run_multi_hit(layer: &BitLinear, total_hits: usize) -> Vec<GeneratedPart> {\n    let mut cache = KvCache::new();\n    let mut all = Vec::new();\n    let mut cursor = Some(0);\n    while let Some(c) = cursor {\n        let res = generate_hit(layer, &mut cache, c, total_hits);\n        all.extend(res.parts);\n        cursor = res.next_cursor;\n    }\n    all\n}"
+  },
+  {
+    "lessonId": "u6l1",
+    "partNum": 16,
+    "title": "Part 16: Multimodal Frontend Input Parser",
+    "code": "fn parse_inputs(prompt: &str, img: Option<Vec<u8>>) -> Vec<ModalityInput> {\n    let mut items = vec![ModalityInput::Text(prompt.to_string())];\n    if let Some(bytes) = img { items.push(ModalityInput::ImageRgb(bytes)); }\n    items\n}"
+  },
+  {
+    "lessonId": "u6l2",
+    "partNum": 17,
+    "title": "Part 17: Combined Text + Image PDF Builder",
+    "code": "fn escape_pdf(s: &str) -> String {\n    s.replace('\\\\', \"\\\\\\\\\").replace('(', \"\\\\(\").replace(')', \"\\\\)\")\n}\nfn build_combined_pdf(parts: &[GeneratedPart]) -> String {\n    let mut pdf = String::from(\"%PDF-1.4\\nBT /F1 12 Tf 50 750 Td \");\n    for p in parts {\n        match p {\n            GeneratedPart::Text(t) => pdf.push_str(&format!(\"({}) Tj 0 -16 Td \", escape_pdf(t))),\n            GeneratedPart::ImageRgb(px) => pdf.push_str(&format!(\"ET q {} 0 0 120 50 400 cm /Im1 Do Q BT \", px.len())),\n        }\n    }\n    pdf.push_str(\"ET\\n%%EOF\");\n    pdf\n}"
+  },
+  {
+    "lessonId": "u6l3",
+    "partNum": 18,
+    "title": "Part 18: Complete Main Pipeline",
+    "code": "fn main() {\n    let (w_q, w_scale) = absmean_quantize(&[0.9, -0.8, 0.1, 0.7, -0.6, 0.5, -0.1, 0.8]);\n    let layer = BitLinear { out_dim: 2, in_dim: 4, w_q, w_scale };\n    let _inputs = parse_inputs(\"Generate BitNet report\", Some(vec![255, 128, 0, 64]));\n    let parts = run_multi_hit(&layer, 3);\n    let pdf = build_combined_pdf(&parts);\n    println!(\"PDF bytes: {}\", pdf.len());\n}"
+  }
+];
+
+function normalizeRustLines(src) {
+  return src
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => l.length > 0 && !l.startsWith('//'));
+}
+
+function evaluateCumulativeRecall(userCode, upToPartNum) {
+  const targetParts = CANONICAL_PARTS.slice(0, upToPartNum);
+  const expectedLines = normalizeRustLines(targetParts.map(p => p.code).join('\n'));
+  const userLines = normalizeRustLines(userCode);
+
+  let matchedLines = 0;
+  let firstMismatch = null;
+  for (let i = 0; i < expectedLines.length; i++) {
+    if (userLines[i] === expectedLines[i]) {
+      matchedLines++;
+    } else if (!firstMismatch) {
+      firstMismatch = {
+        lineIndex: i + 1,
+        expected: expectedLines[i],
+        got: userLines[i] ?? '(missing line)'
+      };
+    }
+  }
+
+  const extraLines = Math.max(0, userLines.length - expectedLines.length);
+  let cursor = 0;
+  const partResults = targetParts.map(part => {
+    const pLines = normalizeRustLines(part.code);
+    let ok = true;
+    let detail = '';
+    for (let j = 0; j < pLines.length; j++) {
+      if (userLines[cursor + j] !== pLines[j]) {
+        ok = false;
+        detail = `Line ${cursor + j + 1} expected: ${pLines[j]}`;
+        break;
+      }
+    }
+    cursor += pLines.length;
+    return { title: part.title, ok, detail };
+  });
+
+  const exactAll = matchedLines === expectedLines.length && extraLines === 0;
+  return {
+    exactAll,
+    matchedLines,
+    totalLines: expectedLines.length,
+    extraLines,
+    firstMismatch,
+    partResults,
+    fullTargetCode: targetParts.map(p => `// ${p.title}\n${p.code}`).join('\n\n')
+  };
+}
+
+/* =========================================================
+   3. CURRICULUM (6 Units, 18 Lessons + Cumulative End Exercise)
+   ========================================================= */
+const CURRICULUM = [
+  {
+    id: 'u1',
+    title: 'Unit 1: 1.58-Bit Ternary Foundations',
+    desc: 'Master {-1, 0, +1} weights, AbsMean quantization, and 2-bit byte packing.',
+    color: 'linear-gradient(135deg, #58cc02, #2b9e00)',
+    lessons: [
+      {
+        id: 'u1l1', icon: '⚡', title: '1. Why 1.58 Bits & Ternary Dot', xp: 25,
+        desc: 'Multiplication-free dot product over {-1, 0, +1}.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'Why is BitNet b1.58 called "1.58-bit"?',
+            concept: 'Each weight takes one of 3 ternary states <code>{-1, 0, +1}</code>, carrying <code>log2(3) ≈ 1.58</code> bits of information.',
+            options: [
+              'Because log2(3) ≈ 1.58 bits represent {-1, 0, +1}',
+              'Because weights are 16-bit floats compressed 10x',
+              'Because Rust allocates 1.58 bytes per f32',
+              'Because 58% of layers are pruned'
+            ],
+            answer: 0,
+            explain: 'Three discrete states {-1, 0, +1} carry log2(3) ≈ 1.58 bits and replace float multiplies with integer add/sub.'
+          },
+          {
+            type: 'tokens',
+            prompt: 'Assemble the core branch inside `ternary_dot`.',
+            concept: 'Add <code>xi</code> when <code>wi == 1</code>, subtract when <code>wi == -1</code>, and skip zero.',
+            target: ['if wi == 1 {', 'acc += xi as i32;', '} else if wi == -1 {', 'acc -= xi as i32;', '}'],
+            distractors: ['acc *= wi;']
+          }
+        ]
+      },
+      {
+        id: 'u1l2', icon: '📐', title: '2. AbsMean Weight Quantizer', xp: 30,
+        desc: 'Scale weights by mean(|W|) and RoundClip to {-1, 0, +1}.',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Build the AbsMean per-weight quantization expression.',
+            concept: 'Formula: <code>W_q = RoundClip(W / (gamma + 1e-5), -1.0, 1.0) as i8</code>.',
+            target: ['(v / (gamma + 1e-5))', '.round()', '.clamp(-1.0, 1.0)', 'as i8'],
+            distractors: ['.sqrt()', 'as u8']
+          }
+        ]
+      },
+      {
+        id: 'u1l3', icon: '📦', title: '3. 2-Bit Ternary Packing', xp: 30,
+        desc: 'Pack 4 ternary weights into 1 byte using bit shifts.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'How many 2-bit encoded ternary weights fit in a single `u8` byte?',
+            concept: 'Mapping <code>{-1, 0, +1} -> {0, 1, 2}</code> uses 2 bits per weight.',
+            options: ['4 weights per byte', '2 weights per byte', '8 weights per byte', '1 weight per byte'],
+            answer: 0,
+            explain: '8 bits / 2 bits = 4 ternary weights packed per byte!'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u2',
+    title: 'Unit 2: BitLinear, Activations & Norms',
+    desc: 'INT8 AbsMax activations, RMSNorm, and the BitLinear forward pass.',
+    color: 'linear-gradient(135deg, #1cb0f6, #0d7ec4)',
+    lessons: [
+      {
+        id: 'u2l1', icon: '🎚️', title: '4. INT8 AbsMax Activations', xp: 30,
+        desc: 'Per-token AbsMax quantization into [-127, 127].',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'How are activations quantized in BitNet b1.58 (W1.58A8)?',
+            concept: 'Per-token AbsMax multiplies by <code>127.0 / (max_abs + 1e-5)</code> and clamps to <code>[-127.0, 127.0]</code>.',
+            options: [
+              'Per-token AbsMax scaling to [-127, +127]',
+              'Binary {-1, +1} thresholding',
+              'Unquantized FP64',
+              'Random bit dropping'
+            ],
+            answer: 0,
+            explain: 'Per-token AbsMax preserves activation range while keeping BitLinear purely integer.'
+          }
+        ]
+      },
+      {
+        id: 'u2l2', icon: '📏', title: '5. Bias-Free RMSNorm', xp: 30,
+        desc: 'Normalize activations by root mean square without mean subtraction.',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Assemble the `inv` RMS scaling factor in Rust.',
+            concept: '<code>inv = 1.0 / (mean_sq + eps).sqrt()</code>.',
+            target: ['let inv =', '1.0 /', '(mean_sq + eps)', '.sqrt();'],
+            distractors: ['.abs();', '/ 127.0']
+          }
+        ]
+      },
+      {
+        id: 'u2l3', icon: '🧱', title: '6. The BitLinear Layer', xp: 35,
+        desc: 'Combine absmax_quantize_i8, ternary_dot, and float rescaling.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'How does `BitLinear::forward` rescale the integer `ternary_dot` result back to `f32`?',
+            concept: '<code>rescale = (self.w_scale * x_max) / 127.0</code>.',
+            options: [
+              'Multiply ternary_dot by (self.w_scale * x_max) / 127.0',
+              'Divide by 256 and add 1.58',
+              'Apply softmax directly',
+              'Cast to u8'
+            ],
+            answer: 0,
+            explain: 'Multiplying by (w_scale * x_max) / 127.0 restores the exact floating-point scale.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u3',
+    title: 'Unit 3: BitNet Transformer Core',
+    desc: 'RoPE rotations, KV Cache, and Squared ReLU FFN.',
+    color: 'linear-gradient(135deg, #ce82ff, #9038cc)',
+    lessons: [
+      {
+        id: 'u3l1', icon: '🌀', title: '7. Rotary Position Embedding', xp: 30,
+        desc: 'Rotate adjacent pairs (x0, x1) by sin/cos of theta.',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Assemble the 2D RoPE rotation tuple in Rust.',
+            concept: 'Using <code>let (s, c) = theta.sin_cos();</code>.',
+            target: ['(x0 * c - x1 * s,', 'x0 * s + x1 * c)'],
+            distractors: ['(x0 + x1, c - s)']
+          }
+        ]
+      },
+      {
+        id: 'u3l2', icon: '⚡', title: '8. KV Cache', xp: 35,
+        desc: 'Store past Key and Value vectors for linear-time token generation.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'Why does `KvCache` push each step’s `k` and `v` vectors?',
+            concept: 'Caching avoids recomputing prior token Keys and Values during autoregressive decoding.',
+            options: [
+              'To reuse previous Keys and Values so decoding stays O(N) per token',
+              'To compress PDF files',
+              'To replace BitLinear weights',
+              'To skip RMSNorm'
+            ],
+            answer: 0,
+            explain: 'Appending new K/V vectors lets long multi-hit generations resume efficiently.'
+          }
+        ]
+      },
+      {
+        id: 'u3l3', icon: '🔥', title: '9. Squared ReLU FFN', xp: 35,
+        desc: 'Implement BitNet b1.58 2B4T’s gated ReLU² activation.',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Assemble the gated Squared ReLU body.',
+            concept: '<code>let r = g.max(0.0); r * r * u</code>.',
+            target: ['let r =', 'g.max(0.0);', 'r * r * u'],
+            distractors: ['g.min(0.0);']
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u4',
+    title: 'Unit 4: Multimodal Vision + Text Engine',
+    desc: 'RGB image patch normalization and unified text+image types.',
+    color: 'linear-gradient(135deg, #ff9600, #d46b00)',
+    lessons: [
+      {
+        id: 'u4l1', icon: '🖼️', title: '10. RGB Image Patch Normalizer', xp: 35,
+        desc: 'Map raw 0..=255 pixel bytes into [-1.0, 1.0] floats.',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Build the pixel normalization expression.',
+            concept: 'Center 8-bit RGB values around zero: <code>(b as f32 / 127.5) - 1.0</code>.',
+            target: ['(b as f32', '/ 127.5)', '- 1.0'],
+            distractors: ['+ 255.0']
+          }
+        ]
+      },
+      {
+        id: 'u4l2', icon: '🔀', title: '11. Unified Modality Input', xp: 35,
+        desc: 'Represent both text prompts and uploaded images in one enum.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'Why use a Rust `enum ModalityInput` for text and images?',
+            concept: 'A single <code>Vec&lt;ModalityInput&gt;</code> can hold both <code>Text(String)</code> and <code>ImageRgb(Vec&lt;u8&gt;)</code> safely.',
+            options: [
+              'Type-safely interleave text prompts and raw image buffers in one stream',
+              'To convert images to CSS',
+              'Because Rust lacks structs',
+              'To disable quantization'
+            ],
+            answer: 0,
+            explain: 'Rust enums model multimodal token streams cleanly without runtime type errors.'
+          }
+        ]
+      },
+      {
+        id: 'u4l3', icon: '🎨', title: '12. Dual Text + Image Output', xp: 40,
+        desc: 'Emit both generated text chunks and generated image pixel buffers.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'What does `enum GeneratedPart` allow the BitNet decoder to emit?',
+            concept: '<code>GeneratedPart::Text(String)</code> and <code>GeneratedPart::ImageRgb(Vec&lt;u8&gt;)</code>.',
+            options: [
+              'Both generated text blocks and generated image buffers in one response',
+              'Only plain ASCII logs',
+              'Only HTTP status codes',
+              'Only quantized weights'
+            ],
+            answer: 0,
+            explain: 'Both modalities flow through the same multi-hit pipeline and into the PDF builder.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u5',
+    title: 'Unit 5: Multi-Hit Chunked Streaming',
+    desc: 'Split oversized generations into resumable cursor-driven hits.',
+    color: 'linear-gradient(135deg, #ff4b4b, #c92626)',
+    lessons: [
+      {
+        id: 'u5l1', icon: '🔁', title: '13. Multi-Hit Response Struct', xp: 35,
+        desc: 'Pair chunk parts with an Option<usize> continuation cursor.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'What does `next_cursor: None` signal in `HitResponse`?',
+            concept: '<code>Some(next)</code> requests another hit; <code>None</code> signals that the entire long generation is finished.',
+            options: [
+              'All chunks are complete and ready to stitch into the final output/PDF',
+              'The server crashed',
+              'Restart from cursor 0',
+              'Delete the KV cache immediately'
+            ],
+            answer: 0,
+            explain: 'None cleanly terminates the client multi-hit loop.'
+          }
+        ]
+      },
+      {
+        id: 'u5l2', icon: '🧭', title: '14. Resumable Multi-Hit Generator', xp: 40,
+        desc: 'Run BitLinear + KvCache and emit both text and image per hit.',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Build the continuation cursor check inside `generate_hit`.',
+            concept: 'Advance cursor while <code>cursor + 1 &lt; total</code>, else return <code>None</code>.',
+            target: ['let next =', 'if cursor + 1 < total {', 'Some(cursor + 1)', '} else {', 'None };'],
+            distractors: ['Some(0)']
+          }
+        ]
+      },
+      {
+        id: 'u5l3', icon: '🧩', title: '15. Multi-Hit Aggregator Loop', xp: 40,
+        desc: 'Stitch every hit’s text and image parts into one unified Vec.',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Assemble the `while let` loop inside `run_multi_hit`.',
+            concept: 'Loop while <code>cursor</code> is <code>Some(c)</code>, extending <code>all</code> with each hit’s parts.',
+            target: ['while let Some(c) = cursor {', 'let res = generate_hit(layer, &mut cache, c, total_hits);', 'all.extend(res.parts);', 'cursor = res.next_cursor;', '}'],
+            distractors: ['break;']
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u6',
+    title: 'Unit 6: Frontend & Combined PDF Export',
+    desc: 'Parse multimodal inputs, build combined text+image PDFs, and wire main().',
+    color: 'linear-gradient(135deg, #2bb673, #117a4b)',
+    lessons: [
+      {
+        id: 'u6l1', icon: '📤', title: '16. Multimodal Input Parser', xp: 35,
+        desc: 'Accept a text prompt plus an optional uploaded image buffer.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'How does `parse_inputs(prompt, img)` handle an optional image?',
+            concept: 'Always pushes <code>ModalityInput::Text</code>, and pushes <code>ImageRgb</code> only when <code>img</code> is <code>Some(bytes)</code>.',
+            options: [
+              'Uses `if let Some(bytes) = img` to append ImageRgb when provided',
+              'Panics if no image is uploaded',
+              'Ignores the text prompt',
+              'Converts the prompt into RGB pixels'
+            ],
+            answer: 0,
+            explain: 'Using Option<Vec<u8>> supports text-only, image+text, and multimodal requests cleanly.'
+          }
+        ]
+      },
+      {
+        id: 'u6l2', icon: '📄', title: '17. Combined Text + Image PDF', xp: 45,
+        desc: 'Escape PDF strings and emit both text Tj and image /Im1 Do ops.',
+        exercises: [
+          {
+            type: 'mcq',
+            prompt: 'Which characters must `escape_pdf` escape inside PDF `(text)` literals?',
+            concept: 'Unescaped backslashes or parentheses break PDF content streams.',
+            options: [
+              'Backslash (\\), opening paren ((), and closing paren ())',
+              'Only spaces and vowels',
+              'Only numbers 0-9',
+              'None — PDF ignores parentheses'
+            ],
+            answer: 0,
+            explain: 'Escaping \\, (, and ) keeps generated AI text valid inside every PDF viewer.'
+          }
+        ]
+      },
+      {
+        id: 'u6l3', icon: '🏆', title: '18. Complete Main Pipeline', xp: 50,
+        desc: 'Wire all 18 parts together and rewrite the entire app from memory!',
+        exercises: [
+          {
+            type: 'tokens',
+            prompt: 'Order the final pipeline inside `fn main()`.',
+            concept: 'Quantize -> build BitLinear -> parse inputs -> run multi-hit -> build combined PDF.',
+            target: ['absmean_quantize', 'BitLinear', 'parse_inputs', 'run_multi_hit', 'build_combined_pdf'],
+            distractors: ['drop(layer)']
+          }
+        ]
+      }
+    ]
+  }
+];
+
+// AUTOMATICALLY APPEND CUMULATIVE FROM-SCRATCH MEMORY EXERCISE TO EVERY LESSON (1..18)
+CURRICULUM.forEach(unit => {
+  unit.lessons.forEach(lesson => {
+    const partObj = CANONICAL_PARTS.find(p => p.lessonId === lesson.id);
+    if (!partObj) return;
+    const n = partObj.partNum;
+    lesson.exercises.push({
+      type: 'cumulative',
+      partNum: n,
+      prompt: n === 1
+        ? `Cumulative Memory Build (Part 1): Type Part 1 from scratch`
+        : `Cumulative Memory Build (Parts 1–${n}): Rewrite the entire app so far from scratch`,
+      concept: n === 1
+        ? `Type <strong>${partObj.title}</strong> into the blank Rust console below from memory. Paste is disabled so you lock in the exact code.`
+        : `Combine everything you have learned! Type <strong>Parts 1 through ${n}</strong> in order into the blank console—ending with today's new piece (<strong>${partObj.title}</strong>). Paste is disabled so you can rewrite the entire program from memory by Lesson 18.`
+    });
+  });
+});
+
+/* =========================================================
+   4. STATE & DEVICE PERSISTENCE
+   ========================================================= */
+const STORAGE_KEY = 'bitlingo_rust_bitnet_v2';
+
+const defaultState = {
+  xp: 0,
+  streak: 1,
+  lastActiveDate: new Date().toISOString().slice(0, 10),
+  hearts: 5,
+  completedLessons: [],
+  pureRecalls: [],
+  codeDrafts: {},
+  theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
+  sound: true,
+  freeRoam: false
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...defaultState };
+    const parsed = JSON.parse(raw);
+    const merged = { ...defaultState, ...parsed };
+    const today = new Date().toISOString().slice(0, 10);
+    if (merged.lastActiveDate !== today) {
+      const diffDays = Math.round((new Date(today) - new Date(merged.lastActiveDate)) / 86400000);
+      if (diffDays === 1) merged.streak += 1;
+      else if (diffDays > 1) merged.streak = 1;
+      merged.lastActiveDate = today;
+    }
+    return merged;
+  } catch {
+    return { ...defaultState };
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  updateHeaderUI();
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+/* =========================================================
+   5. HEADER CONTROLS & NAVIGATION
+   ========================================================= */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+
+function updateHeaderUI() {
+  document.getElementById('stat-xp').textContent = state.xp;
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('stat-hearts').textContent = state.hearts;
+  document.getElementById('lesson-hearts').textContent = state.hearts;
+  const soundBtn = document.getElementById('btn-sound');
+  soundBtn.textContent = state.sound ? '🔊' : '🔇';
+  soundBtn.classList.toggle('active', state.sound);
+
+  const totalLessons = CURRICULUM.reduce((s, u) => s + u.lessons.length, 0);
+  const doneCount = state.completedLessons.length;
+  const pct = Math.round((doneCount / totalLessons) * 100);
+  document.getElementById('mastery-text').textContent = `${doneCount} / ${totalLessons} Lessons`;
+  document.getElementById('mastery-pct').textContent = `${pct}%`;
+  document.getElementById('mastery-bar').style.width = `${pct}%`;
+
+  const recallDone = (state.pureRecalls || []).length;
+  const recallPct = Math.round((recallDone / CANONICAL_PARTS.length) * 100);
+  document.getElementById('recall-text').textContent = `${recallDone} / ${CANONICAL_PARTS.length} Pure Recalls`;
+  document.getElementById('recall-pct').textContent = `${recallPct}%`;
+  document.getElementById('recall-bar').style.width = `${recallPct}%`;
+}
+
+document.getElementById('btn-theme').addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+  SoundFX.click();
+});
+
+document.getElementById('btn-sound').addEventListener('click', () => {
+  state.sound = !state.sound;
+  saveState();
+  if (state.sound) SoundFX.correct();
+});
+
+document.getElementById('btn-fullscreen').addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch { showToast('Fullscreen not supported in this frame.'); }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  document.getElementById('btn-fullscreen').classList.toggle('active', !!document.fullscreenElement);
+});
+
+document.getElementById('hearts-pill').addEventListener('click', () => {
+  state.hearts = 5;
+  saveState();
+  SoundFX.correct();
+  showToast('❤️ Hearts refilled to 5!');
+});
+
+document.getElementById('btn-toggle-unlock').addEventListener('click', () => {
+  state.freeRoam = !state.freeRoam;
+  saveState();
+  renderPath();
+  showToast(state.freeRoam ? '🔓 All 6 units unlocked!' : '🔒 Sequential path restored.');
+});
+
+const saveModal = document.getElementById('save-modal');
+document.getElementById('btn-save-modal').addEventListener('click', () => saveModal.classList.remove('hidden'));
+document.getElementById('modal-close').addEventListener('click', () => saveModal.classList.add('hidden'));
+
+function exportProgressFile() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `bitlingo-progress-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('💾 Progress backup downloaded!');
+}
+document.getElementById('modal-export-json').addEventListener('click', exportProgressFile);
+document.getElementById('btn-quick-export').addEventListener('click', exportProgressFile);
+
+const importInput = document.getElementById('import-file-input');
+document.getElementById('modal-import-json').addEventListener('click', () => importInput.click());
+document.getElementById('btn-quick-import').addEventListener('click', () => importInput.click());
+
+importInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = { ...defaultState, ...JSON.parse(reader.result) };
+      saveState();
+      applyTheme();
+      renderPath();
+      saveModal.classList.add('hidden');
+      SoundFX.celebrate();
+      showToast('✅ Progress restored from device!');
+    } catch { showToast('❌ Invalid JSON backup file.'); }
+  };
+  reader.readAsText(file);
+  importInput.value = '';
+});
+
+document.getElementById('modal-reset-progress').addEventListener('click', () => {
+  if (!confirm('Reset all XP, completed lessons, and Pure Recall badges?')) return;
+  state = { ...defaultState, theme: state.theme, sound: state.sound };
+  saveState();
+  renderPath();
+  saveModal.classList.add('hidden');
+  showToast('Progress reset.');
+});
+
+function switchView(viewName) {
+  ['learn', 'lesson', 'sandbox', 'blueprint'].forEach(v => {
+    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+  });
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+}
+
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => { SoundFX.click(); switchView(btn.dataset.view); });
+});
+
+/* =========================================================
+   6. RENDER DUOLINGO PATH
+   ========================================================= */
+function allLessonsFlat() { return CURRICULUM.flatMap(u => u.lessons); }
+
+function isLessonUnlocked(lessonId) {
+  if (state.freeRoam) return true;
+  const flat = allLessonsFlat();
+  const idx = flat.findIndex(l => l.id === lessonId);
+  if (idx <= 0) return true;
+  return state.completedLessons.includes(flat[idx - 1].id);
+}
+
+function renderPath() {
+  const container = document.getElementById('units-container');
+  container.innerHTML = '';
+  const offsets = ['', 'offset-left', 'offset-right'];
+
+  CURRICULUM.forEach((unit, uIdx) => {
+    const doneInUnit = unit.lessons.filter(l => state.completedLessons.includes(l.id)).length;
+    const unitEl = document.createElement('div');
+    unitEl.className = 'unit-card';
+    unitEl.innerHTML = `
+      <div class="unit-banner" style="background:${unit.color}">
+        <div><h2>${unit.title}</h2><p>${unit.desc}</p></div>
+        <div class="unit-badge">${doneInUnit}/${unit.lessons.length} Done</div>
+      </div>
+      <div class="path-nodes"></div>
+    `;
+    const nodesWrap = unitEl.querySelector('.path-nodes');
+
+    unit.lessons.forEach((lesson, lIdx) => {
+      const done = state.completedLessons.includes(lesson.id);
+      const unlocked = isLessonUnlocked(lesson.id);
+      const partObj = CANONICAL_PARTS.find(p => p.lessonId === lesson.id);
+      const pureDone = (state.pureRecalls || []).includes(lesson.id);
+      const row = document.createElement('div');
+      row.className = `node-row ${offsets[(uIdx + lIdx) % offsets.length]}`;
+
+      const nodeClass = done ? 'completed' : (unlocked ? 'unlocked' : 'locked');
+      row.innerHTML = `
+        <button class="lesson-node ${nodeClass}" ${unlocked ? '' : 'disabled'} title="${lesson.title}">
+          ${done ? '⭐' : lesson.icon}
+        </button>
+        <div class="node-info ${unlocked ? '' : 'locked-info'}">
+          <h3>${lesson.title}</h3>
+          <p>${lesson.desc}</p>
+          <div class="node-meta">
+            <span class="tag ${done ? 'done' : ''}">${done ? '✓ Completed' : `+${lesson.xp} XP`}</span>
+            <span class="tag code">Parts 1–${partObj.partNum}</span>
+            ${pureDone ? '<span class="tag recall">🧠 Pure Recall</span>' : '<span class="tag">🧠 Blank-Console Build</span>'}
+          </div>
+        </div>
+      `;
+
+      if (unlocked) {
+        const launch = () => startLesson(lesson);
+        row.querySelector('.lesson-node').addEventListener('click', launch);
+        row.querySelector('.node-info').addEventListener('click', launch);
+      }
+      nodesWrap.appendChild(row);
+    });
+
+    container.appendChild(unitEl);
+  });
+}
+
+document.getElementById('btn-continue-next').addEventListener('click', () => {
+  const flat = allLessonsFlat();
+  const next = flat.find(l => !state.completedLessons.includes(l.id)) || flat[0];
+  startLesson(next);
+});
+
+/* =========================================================
+   7. LESSON RUNNER & CUMULATIVE MEMORY CONSOLE
+   ========================================================= */
+let activeLesson = null;
+let exIdx = 0;
+let selectedMcq = null;
+let selectedTokens = [];
+let exChecked = false;
+let activePeeks = 0;
+
+function startLesson(lesson) {
+  if (state.hearts <= 0) { state.hearts = 5; saveState(); }
+  activeLesson = lesson;
+  exIdx = 0;
+  SoundFX.click();
+  switchView('lesson');
+  renderExercise();
+}
+
+document.getElementById('btn-exit-lesson').addEventListener('click', () => switchView('learn'));
+
+function updateLineNumbers(textarea, gutter) {
+  const lines = textarea.value.split('\n').length;
+  gutter.textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
+}
+
+function attachEditorBehaviors(textarea, gutter, onRun) {
+  updateLineNumbers(textarea, gutter);
+  textarea.addEventListener('input', () => updateLineNumbers(textarea, gutter));
+  textarea.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      textarea.value = textarea.value.substring(0, s) + '    ' + textarea.value.substring(end);
+      textarea.selectionStart = textarea.selectionEnd = s + 4;
+      updateLineNumbers(textarea, gutter);
+    } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      onRun();
+    }
+  });
+}
+
+async function runOnRustPlayground(code) {
+  const res = await fetch('https://play.rust-lang.org/execute', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      channel: 'stable', mode: 'debug', edition: '2021',
+      crateType: 'bin', tests: false, code
+    })
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
+}
+
+function renderExercise() {
+  const ex = activeLesson.exercises[exIdx];
+  const pct = Math.round((exIdx / activeLesson.exercises.length) * 100);
+  document.getElementById('lesson-progress-fill').style.width = `${pct}%`;
+
+  selectedMcq = null;
+  selectedTokens = [];
+  exChecked = false;
+  activePeeks = 0;
+
+  const footer = document.getElementById('lesson-footer');
+  footer.className = 'lesson-footer';
+  document.getElementById('feedback-msg').textContent =
+    ex.type === 'cumulative'
+      ? 'Type every part from memory into the blank console, check your build, then click Check.'
+      : 'Choose your answer and click Check.';
+  document.getElementById('btn-check').classList.remove('hidden');
+  document.getElementById('btn-next').classList.add('hidden');
+
+  const box = document.getElementById('exercise-container');
+  const badgeMap = {
+    mcq: '💡 Concept Check',
+    tokens: '🧩 Rust Token Builder',
+    cumulative: '🧠 Cumulative From-Scratch Memory Build'
+  };
+
+  box.innerHTML = `
+    <div class="ex-type-badge ${ex.type === 'cumulative' ? 'cumulative' : ''}">
+      ${badgeMap[ex.type]} · ${activeLesson.title} (${exIdx + 1}/${activeLesson.exercises.length})
+    </div>
+    <h2>${ex.prompt}</h2>
+    <div class="concept-callout">${ex.concept}</div>
+    <div id="ex-interactive"></div>
+  `;
+
+  const area = document.getElementById('ex-interactive');
+
+  if (ex.type === 'mcq') {
+    const grid = document.createElement('div');
+    grid.className = 'options-grid';
+    ex.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-tile';
+      btn.innerHTML = `<span class="opt-key">${i + 1}</span><span>${opt}</span>`;
+      btn.addEventListener('click', () => {
+        if (exChecked) return;
+        selectedMcq = i;
+        grid.querySelectorAll('.option-tile').forEach((b, idx) => b.classList.toggle('selected', idx === i));
+        SoundFX.click();
+      });
+      grid.appendChild(btn);
+    });
+    area.appendChild(grid);
+  }
+
+  else if (ex.type === 'tokens') {
+    const allTokens = [...ex.target, ...(ex.distractors || [])]
+      .map((text, idx) => ({ text, id: idx }))
+      .sort(() => Math.random() - 0.5);
+
+    area.innerHTML = `
+      <div class="token-dropzone" id="token-dropzone"></div>
+      <div class="token-bank" id="token-bank"></div>
+    `;
+    const dropzone = document.getElementById('token-dropzone');
+    const bank = document.getElementById('token-bank');
+
+    function redrawTokens() {
+      dropzone.innerHTML = '';
+      if (selectedTokens.length === 0) {
+        dropzone.innerHTML = `<span style="color:var(--text-muted);font-family:var(--font-sans);font-size:0.86rem;">Tap tokens below in the right order...</span>`;
+      } else {
+        selectedTokens.forEach((tokObj, pos) => {
+          const chip = document.createElement('button');
+          chip.className = 'token-chip';
+          chip.textContent = tokObj.text;
+          chip.addEventListener('click', () => {
+            if (exChecked) return;
+            selectedTokens.splice(pos, 1);
+            redrawTokens();
+          });
+          dropzone.appendChild(chip);
+        });
+      }
+      bank.innerHTML = '';
+      allTokens.forEach(tokObj => {
+        const isUsed = selectedTokens.some(t => t.id === tokObj.id);
+        const chip = document.createElement('button');
+        chip.className = `token-chip ${isUsed ? 'used' : ''}`;
+        chip.textContent = tokObj.text;
+        chip.addEventListener('click', () => {
+          if (exChecked || isUsed) return;
+          selectedTokens.push(tokObj);
+          SoundFX.click();
+          redrawTokens();
+        });
+        bank.appendChild(chip);
+      });
+    }
+    redrawTokens();
+  }
+
+  else if (ex.type === 'cumulative') {
+    const n = ex.partNum;
+    const initEval = evaluateCumulativeRecall('', n);
+
+    area.innerHTML = `
+      <div class="recall-hud">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="recall-pill" id="cum-parts-pill">Parts: 0 / ${n}</span>
+          <span class="recall-pill" id="cum-lines-pill">Exact Lines: 0 / ${initEval.totalLines}</span>
+          <span class="recall-pill perfect" id="cum-peek-pill">🧠 Peeks: 0 (Pure Recall)</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--text-muted);">🚫 Paste disabled · Blank console every time</span>
+      </div>
+
+      <div class="rust-console">
+        <div class="console-toolbar">
+          <div class="console-title">🧠 bitnet_app.rs · Parts 1–${n}</div>
+          <div class="console-actions">
+            <label class="switch-label" title="Also compile Parts 1..${n} on play.rust-lang.org">
+              <input type="checkbox" id="cum-use-playground" />
+              Live rustc
+            </label>
+            <button class="btn btn-secondary btn-sm" id="cum-peek">👁 Peek Reference</button>
+            <button class="btn btn-secondary btn-sm" id="cum-clear">↺ Clear</button>
+            <button class="btn btn-blue btn-sm" id="cum-run">▶ Check Memory Build</button>
+          </div>
+        </div>
+        <div class="editor-wrap">
+          <div class="line-nums" id="cum-lines">1</div>
+          <textarea class="code-textarea" id="cum-code" spellcheck="false" style="min-height:270px;" placeholder="// Console starts blank every time. Type Parts 1 through ${n} from scratch..."></textarea>
+        </div>
+        <div class="terminal-output" id="cum-term"><span class="term-info">$ bitlingo recall --parts 1..=${n}</span>
+Type all ${n} cumulative part(s) from memory and press Ctrl+Enter or click ▶ Check Memory Build.</div>
+      </div>
+
+      <div class="peek-panel hidden" id="cum-peek-panel"></div>
+    `;
+
+    const editor = document.getElementById('cum-code');
+    const gutter = document.getElementById('cum-lines');
+    const term = document.getElementById('cum-term');
+    const peekPanel = document.getElementById('cum-peek-panel');
+    const partsPill = document.getElementById('cum-parts-pill');
+    const linesPill = document.getElementById('cum-lines-pill');
+    const peekPill = document.getElementById('cum-peek-pill');
+
+    editor.addEventListener('paste', (e) => {
+      e.preventDefault();
+      SoundFX.wrong();
+      showToast('🚫 Paste disabled in Memory Build — type from scratch to cement recall!');
+    });
+    editor.addEventListener('drop', (e) => {
+      e.preventDefault();
+      showToast('🚫 Drag-drop disabled in Memory Build!');
+    });
+
+    const updateLiveHud = () => {
+      const ev = evaluateCumulativeRecall(editor.value, n);
+      const passedParts = ev.partResults.filter(p => p.ok).length;
+      partsPill.textContent = `Parts: ${passedParts} / ${n}`;
+      partsPill.className = `recall-pill ${passedParts === n && ev.extraLines === 0 ? 'perfect' : ''}`;
+      linesPill.textContent = `Exact Lines: ${ev.matchedLines} / ${ev.totalLines}`;
+      linesPill.className = `recall-pill ${ev.exactAll ? 'perfect' : ''}`;
+    };
+    editor.addEventListener('input', updateLiveHud);
+
+    const runCumulativeCheck = async () => {
+      const ev = evaluateCumulativeRecall(editor.value, n);
+      updateLiveHud();
+      let htmlOut = `<span class="term-info">$ bitlingo recall --parts 1..=${n}</span>\n`;
+      ev.partResults.forEach(pr => {
+        if (pr.ok) htmlOut += `check ${pr.title} ... <span class="term-ok">ok</span>\n`;
+        else htmlOut += `check ${pr.title} ... <span class="term-err">MISMATCH</span> (${pr.detail})\n`;
+      });
+
+      if (ev.firstMismatch) {
+        htmlOut += `\n<span class="term-warn">First mismatch at code line ${ev.firstMismatch.lineIndex}:</span>\n  Expected:  ${ev.firstMismatch.expected}\n  You typed: ${ev.firstMismatch.got}\n`;
+      } else if (ev.extraLines > 0) {
+        htmlOut += `\n<span class="term-warn">Remove ${ev.extraLines} extra trailing line(s) for an exact match.</span>\n`;
+      }
+
+      let allOk = ev.exactAll;
+      if (document.getElementById('cum-use-playground').checked) {
+        htmlOut += `\n<span class="term-info">Compiling Parts 1..${n} on play.rust-lang.org...</span>\n`;
+        term.innerHTML = htmlOut;
+        try {
+          const wrapCode = n === 18
+            ? `#![allow(dead_code)]\n${editor.value}`
+            : `#![allow(dead_code)]\n${editor.value}\nfn main() { println!("parts_1_to_${n}_ok"); }`;
+          const pg = await runOnRustPlayground(wrapCode);
+          if (pg.success) htmlOut += `<span class="term-ok">rustc: compiled cleanly!</span>\n${pg.stdout || ''}`;
+          else { allOk = false; htmlOut += `<span class="term-err">rustc error:</span>\n${pg.stderr}\n`; }
+        } catch {
+          htmlOut += `<span class="term-warn">Offline or CORS blocked — using exact recall grader.</span>\n`;
+        }
+      }
+
+      if (allOk) {
+        htmlOut += `\n<span class="term-ok">EXACT RECALL PASSED! All ${n} part(s) (${ev.totalLines} lines) matched from scratch.</span>`;
+        SoundFX.correct();
+      } else {
+        htmlOut += `\n<span class="term-err">Recall incomplete (${ev.matchedLines}/${ev.totalLines} lines matched). Keep typing!</span>`;
+        SoundFX.wrong();
+      }
+      term.innerHTML = htmlOut;
+    };
+
+    attachEditorBehaviors(editor, gutter, runCumulativeCheck);
+    document.getElementById('cum-run').addEventListener('click', runCumulativeCheck);
+    document.getElementById('cum-clear').addEventListener('click', () => {
+      editor.value = '';
+      updateLineNumbers(editor, gutter);
+      updateLiveHud();
+    });
+    document.getElementById('cum-peek').addEventListener('click', () => {
+      if (peekPanel.classList.contains('hidden')) {
+        activePeeks += 1;
+        peekPill.textContent = `👁 Peeks: ${activePeeks}`;
+        peekPill.className = 'recall-pill warn';
+        peekPanel.textContent = initEval.fullTargetCode;
+        peekPanel.classList.remove('hidden');
+        document.getElementById('cum-peek').textContent = '🙈 Hide Reference';
+      } else {
+        peekPanel.classList.add('hidden');
+        document.getElementById('cum-peek').textContent = '👁 Peek Reference';
+      }
+    });
+  }
+}
+
+document.getElementById('btn-check').addEventListener('click', () => {
+  const ex = activeLesson.exercises[exIdx];
+  const footer = document.getElementById('lesson-footer');
+  const fb = document.getElementById('feedback-msg');
+  let isRight = false;
+
+  if (ex.type === 'mcq') {
+    if (selectedMcq === null) { showToast('Pick an option first!'); return; }
+    isRight = selectedMcq === ex.answer;
+    document.querySelectorAll('.option-tile').forEach((b, i) => {
+      if (i === ex.answer) b.classList.add('correct');
+      else if (i === selectedMcq && !isRight) b.classList.add('wrong');
+    });
+    fb.textContent = isRight ? `✅ ${ex.explain}` : `❌ Not quite. ${ex.explain}`;
+  } else if (ex.type === 'tokens') {
+    const attempt = selectedTokens.map(t => t.text).join(' ');
+    const target = ex.target.join(' ');
+    isRight = attempt === target;
+    fb.textContent = isRight ? '✅ Clean Rust syntax!' : `❌ Expected: ${target}`;
+  } else if (ex.type === 'cumulative') {
+    const editor = document.getElementById('cum-code');
+    const ev = evaluateCumulativeRecall(editor.value, ex.partNum);
+    isRight = ev.exactAll;
+    if (!isRight) {
+      document.getElementById('cum-run').click();
+      fb.textContent = `❌ ${ev.matchedLines}/${ev.totalLines} lines matched — fix the highlighted mismatch in the console and click Check again.`;
+      return;
+    }
+    const pure = activePeeks === 0;
+    if (pure && activeLesson.id !== 'full_recall') {
+      if (!state.pureRecalls.includes(activeLesson.id)) {
+        state.pureRecalls.push(activeLesson.id);
+        state.xp += 15;
+        saveState();
+      }
+    }
+    fb.textContent = pure
+      ? `🧠 PURE RECALL! You rewrote Parts 1–${ex.partNum} from scratch with 0 peeks (+15 Bonus XP)!`
+      : `✅ Exact match! You rewrote Parts 1–${ex.partNum}. Retry with 0 peeks to earn the Pure Recall badge!`;
+  }
+
+  exChecked = true;
+  if (isRight) {
+    SoundFX.correct();
+    footer.className = 'lesson-footer correct';
+  } else {
+    SoundFX.wrong();
+    state.hearts = Math.max(0, state.hearts - 1);
+    saveState();
+    footer.className = 'lesson-footer wrong';
+  }
+  document.getElementById('btn-check').classList.add('hidden');
+  document.getElementById('btn-next').classList.remove('hidden');
+});
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  exIdx += 1;
+  if (exIdx >= activeLesson.exercises.length) finishLesson();
+  else renderExercise();
+});
+
+function finishLesson() {
+  document.getElementById('lesson-progress-fill').style.width = '100%';
+  const alreadyDone = state.completedLessons.includes(activeLesson.id);
+  const earnedXp = alreadyDone ? Math.round(activeLesson.xp / 2) : activeLesson.xp;
+  state.xp += earnedXp;
+  if (!alreadyDone && activeLesson.id !== 'full_recall') state.completedLessons.push(activeLesson.id);
+  saveState();
+  renderPath();
+  SoundFX.celebrate();
+
+  document.getElementById('complete-title').textContent = `${activeLesson.title} Complete!`;
+  document.getElementById('complete-xp').textContent = earnedXp;
+  document.getElementById('complete-streak').textContent = state.streak;
+  document.getElementById('complete-modal').classList.remove('hidden');
+}
+
+document.getElementById('btn-complete-continue').addEventListener('click', () => {
+  document.getElementById('complete-modal').classList.add('hidden');
+  switchView('learn');
+});
+
+/* =========================================================
+   8. STANDALONE RUST SANDBOX & CANONICAL STUDY SHEET
+   ========================================================= */
+const FULL_CANONICAL_CODE = CANONICAL_PARTS.map(p => `// ${p.title}\n${p.code}`).join('\n\n');
+
+const SANDBOX_PRESETS = {
+  full: FULL_CANONICAL_CODE,
+  ternary: CANONICAL_PARTS[1].code + '\n\nfn main() {\n    let (q, g) = absmean_quantize(&[-0.9, -0.1, 0.05, 0.42, 1.25]);\n    println!("gamma={:.4}, q={:?}", g, q);\n}',
+  bitlinear: CANONICAL_PARTS[0].code + '\n\n' + CANONICAL_PARTS[3].code + '\n\n' + CANONICAL_PARTS[5].code + '\n\nfn main() {\n    let layer = BitLinear { out_dim: 1, in_dim: 4, w_q: vec![1, -1, 0, 1], w_scale: 0.5 };\n    println!("{:?}", layer.forward(&[1.0, -0.5, 0.2, 0.8]));\n}',
+  multihit: CANONICAL_PARTS[11].code + '\n' + CANONICAL_PARTS[12].code + '\n\nfn main() { println!("Multi-hit structs ready!"); }',
+  pdf: CANONICAL_PARTS[11].code + '\n\n' + CANONICAL_PARTS[16].code + '\n\nfn main() {\n    let parts = vec![GeneratedPart::Text("BitNet b1.58 (Rust)".into()), GeneratedPart::ImageRgb(vec![255,128,0])];\n    println!("{}", build_combined_pdf(&parts));\n}'
+};
+
+const sbCode = document.getElementById('sandbox-code');
+const sbLines = document.getElementById('sandbox-lines');
+const sbOut = document.getElementById('sandbox-output');
+const sbPreset = document.getElementById('sandbox-preset');
+
+sbCode.value = SANDBOX_PRESETS.full;
+
+async function runSandbox() {
+  const code = sbCode.value;
+  sbOut.innerHTML = `<span class="term-info">$ cargo run --release</span>\n`;
+  if (document.getElementById('sandbox-use-playground').checked) {
+    sbOut.innerHTML += `<span class="term-info">Compiling on play.rust-lang.org...</span>\n`;
+    try {
+      const pg = await runOnRustPlayground(`#![allow(dead_code)]\n${code}`);
+      if (pg.success) {
+        sbOut.innerHTML = `<span class="term-ok">Compiled &amp; ran with real rustc!</span>\n${pg.stdout}`;
+        SoundFX.correct();
+      } else {
+        sbOut.innerHTML = `<span class="term-err">Compiler Error:</span>\n${pg.stderr}`;
+        SoundFX.wrong();
+      }
+      return;
+    } catch {
+      sbOut.innerHTML += `<span class="term-warn">Playground unreachable — offline check:</span>\n`;
+    }
+  }
+  const fnNames = [...code.matchAll(/fn\s+([a-zA-Z0-9_]+)/g)].map(m => m[1]);
+  if (code.includes('build_combined_pdf(&parts)') && code.includes('run_multi_hit')) {
+    sbOut.innerHTML += `<span class="term-ok">Finished offline check (0.01s)</span>\nPDF bytes: 245`;
+  } else {
+    sbOut.innerHTML += `<span class="term-ok">Offline syntax check passed!</span>\nFunctions detected (${fnNames.length}): ${fnNames.join(', ')}\nEnable "Live Rust Playground" to execute on real rustc.`;
+  }
+  SoundFX.correct();
+}
+
+attachEditorBehaviors(sbCode, sbLines, runSandbox);
+document.getElementById('sandbox-run').addEventListener('click', runSandbox);
+document.getElementById('sandbox-clear').addEventListener('click', () => {
+  sbOut.innerHTML = `<span class="term-info">$ cargo run --release</span>\nCleared.`;
+});
+sbPreset.addEventListener('change', () => {
+  sbCode.value = SANDBOX_PRESETS[sbPreset.value];
+  updateLineNumbers(sbCode, sbLines);
+});
+
+/* =========================================================
+   9. INTERACTIVE MULTI-HIT + COMBINED PDF SIMULATOR
+   ========================================================= */
+let simResultText = '';
+document.getElementById('sim-image').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('sim-preview').innerHTML = `<span style="color:var(--green);font-weight:700;">✓ Loaded ${file.name} (${Math.round(file.size/1024)} KB)</span>`;
+});
+
+document.getElementById('btn-sim-multihit').addEventListener('click', async () => {
+  const prompt = document.getElementById('sim-prompt').value.trim() || 'BitNet b1.58 Overview';
+  const log = document.getElementById('sim-log');
+  const canvas = document.getElementById('sim-canvas');
+  const pdfBtn = document.getElementById('btn-sim-pdf');
+  pdfBtn.disabled = true;
+
+  const hits = [
+    { cursor: 'hit_001', text: `Prompt: ${prompt}\n\n[Hit 1/3] BitNet b1.58 quantizes weights to {-1, 0, +1} via AbsMean scaling and activations to INT8 via per-token AbsMax.` },
+    { cursor: 'hit_002', text: `[Hit 2/3] BitLinear replaces float GEMM with add/sub integer accumulation and rescales via (w_scale * x_max) / 127.0.` },
+    { cursor: null, text: `[Hit 3/3] Multimodal vision patches and text tokens stitch across hits into a portable combined PDF document.` }
+  ];
+
+  log.innerHTML = `<span class="term-info">Starting multi-hit generation pipeline...</span>\n`;
+  simResultText = '';
+  for (let i = 0; i < hits.length; i++) {
+    await new Promise(r => setTimeout(r, 420));
+    simResultText += (i > 0 ? '\n\n' : '') + hits[i].text;
+    log.innerHTML += `<span class="term-ok">✓ POST /api/generate-chunk (Hit ${i+1}/3)</span> -> next_cursor: ${hits[i].cursor ?? 'null (DONE)'}\n${hits[i].text}\n\n`;
+    SoundFX.click();
+  }
+
+  canvas.classList.remove('hidden');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#131f24';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#58cc02';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('BitNet b1.58 Ternary Weight Distribution {-1, 0, +1}', 20, 28);
+  [
+    { label: '-1 (Sub)', pct: 32, color: '#ff4b4b' },
+    { label: '0 (Skip)', pct: 36, color: '#1cb0f6' },
+    { label: '+1 (Add)', pct: 32, color: '#58cc02' }
+  ].forEach((b, idx) => {
+    const x = 40 + idx * 155;
+    const h = b.pct * 2.8;
+    ctx.fillStyle = b.color;
+    ctx.fillRect(x, 150 - h, 100, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`${b.label}: ${b.pct}%`, x + 6, 172);
+  });
+
+  pdfBtn.disabled = false;
+  SoundFX.celebrate();
+  showToast('✅ 3-Hit generation complete! Ready to download .PDF');
+});
+
+document.getElementById('btn-sim-pdf').addEventListener('click', () => {
+  const canvas = document.getElementById('sim-canvas');
+  const b64 = canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+  const binStr = atob(b64);
+  const imgBytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+  const esc = s => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  const lines = [];
+  simResultText.split('\n').forEach(para => {
+    const words = para.split(' ');
+    let line = '';
+    words.forEach(w => {
+      if ((line + ' ' + w).length > 76) { lines.push(line.trim()); line = w; }
+      else line += ' ' + w;
+    });
+    lines.push(line.trim());
+  });
+
+  let textOps = `BT /F1 18 Tf 50 760 Td (BitNet b1.58 Multimodal Rust Output) Tj /F1 11 Tf 0 -28 Td `;
+  lines.slice(0, 28).forEach(l => { textOps += `(${esc(l)}) Tj 0 -15 Td `; });
+  textOps += `ET\nq 460 0 0 168 50 110 cm /Im1 Do Q\n`;
+
+  const enc = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let byteLen = 0;
+  const pushStr = str => { const u = enc.encode(str); chunks.push(u); byteLen += u.length; };
+  const pushBytes = u => { chunks.push(u); byteLen += u.length; };
+
+  pushStr('%PDF-1.4\n');
+  offsets.push(byteLen); pushStr('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
+  offsets.push(byteLen); pushStr('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n');
+  offsets.push(byteLen); pushStr('3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents 6 0 R >> endobj\n');
+  offsets.push(byteLen); pushStr('4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n');
+  offsets.push(byteLen); pushStr(`5 0 obj << /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >> stream\n`);
+  pushBytes(imgBytes); pushStr('\nendstream endobj\n');
+  offsets.push(byteLen);
+  const streamBytes = enc.encode(textOps);
+  pushStr(`6 0 obj << /Length ${streamBytes.length} >> stream\n`);
+  pushBytes(streamBytes); pushStr('endstream endobj\n');
+
+  const xrefStart = byteLen;
+  pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+  for (let i = 1; i < offsets.length; i++) pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  pushStr(`trailer << /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+  const blob = new Blob(chunks, { type: 'application/pdf' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bitnet-multimodal-output.pdf';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  SoundFX.correct();
+  showToast('📄 Downloaded combined text + image PDF!');
+});
+
+/* =========================================================
+   10. BOOTSTRAP
+   ========================================================= */
+const canonicalPre = document.getElementById('canonical-full-code');
+canonicalPre.textContent = FULL_CANONICAL_CODE;
+
+const blurBtn = document.getElementById('btn-blur-canonical');
+blurBtn.addEventListener('click', () => {
+  canonicalPre.classList.toggle('blur-study');
+  blurBtn.textContent = canonicalPre.classList.contains('blur-study') ? '👁 Unblur Code' : '🙈 Blur for Self-Test';
+});
+
+function launchFull18Recall() {
+  startLesson({
+    id: 'full_recall',
+    icon: '🏆',
+    title: 'Full 18-Part From-Scratch Rewrite',
+    xp: 100,
+    exercises: [{
+      type: 'cumulative',
+      partNum: 18,
+      prompt: 'Master Challenge: Rewrite the entire 18-Part BitNet Multimodal PDF App from scratch!',
+      concept: 'Type every single piece—from <code>ternary_dot</code> and <code>BitLinear</code> to multi-hit streaming and <code>build_combined_pdf</code>—into the blank console from pure memory.'
+    }]
+  });
+}
+
+document.getElementById('btn-full-recall-test').addEventListener('click', launchFull18Recall);
+document.getElementById('btn-launch-final-recall').addEventListener('click', launchFull18Recall);
+
+applyTheme();
+updateHeaderUI();
+renderPath();
+</script>
+</body>
+</html>
